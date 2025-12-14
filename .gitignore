@@ -1,0 +1,15 @@
+# Visual Studio
+.vs/
+x64/
+Debug/
+Release/
+
+# User files
+*.user
+*.suo
+
+# Build artifacts
+*.exe
+*.obj
+*.pdb
+*.ilk
