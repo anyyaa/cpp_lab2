@@ -1,21 +1,25 @@
-#pragma once
 #ifndef ENGINE_H
 #define ENGINE_H
 
-#include <string>
 #include <unordered_map>
-#include "ICommand.h"
+#include <string>
+#include "Wrapper.h"
 
 class Engine {
 private:
-    std::unordered_map<std::string, ICommand*> commands;
+    std::unordered_map<std::string, WrapperBase*> commands;
 
 public:
-    void registerCommand(ICommand* command, const std::string& name);
-    void execute(
-        const std::string& name,
-        const std::unordered_map<std::string, int>& args
-    );
+    void registerCommand(WrapperBase* command, const std::string& name) {
+        commands[name] = command;
+    }
+
+    void execute(const std::string& name, const DefaultArgs& args) {
+        auto it = commands.find(name);
+        if (it == commands.end())
+            throw std::invalid_argument("Command not found: " + name);
+        it->second->execute(args);
+    }
 };
 
 #endif

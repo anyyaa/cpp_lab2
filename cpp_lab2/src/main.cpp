@@ -1,19 +1,29 @@
-#include <iostream>
 #include "Engine.h"
-
-class DummyCommand : public ICommand {
-public:
-    void execute(const std::unordered_map<std::string, int>& args) override {
-        std::cout << "Dummy command executed\n";
-    }
-};
+#include "Wrapper.h"
+#include "Subject.h"
+#include <iostream>
 
 int main() {
+    Subject subj;
     Engine engine;
-    DummyCommand cmd;
 
-    engine.registerCommand(&cmd, "test");
-    engine.execute("test", {});
+    DefaultArgs defaults;
+    defaults["arg1"] = 0;
+    defaults["arg2"] = 0;
+
+    Wrapper<Subject, int, int, int> wrapper(
+        &subj,
+        &Subject::f3,
+        defaults
+    );
+
+    engine.registerCommand(&wrapper, "command1");
+
+    DefaultArgs callArgs;
+    callArgs["arg1"] = 4;
+    callArgs["arg2"] = 5;
+
+    engine.execute("command1", callArgs);
 
     return 0;
 }
