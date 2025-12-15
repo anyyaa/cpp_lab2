@@ -7,13 +7,14 @@
 #include <tuple>
 #include <vector>
 #include <stdexcept>
+#include <type_traits>
 
 using DefaultArgs = std::unordered_map<std::string, std::any>;
 
 class WrapperBase {
 public:
     virtual ~WrapperBase() = default;
-    virtual void execute(const DefaultArgs& args) = 0;
+    virtual std::any execute(const DefaultArgs& args) = 0;
 };
 
 template<typename T, typename Ret, typename... Args>
@@ -34,15 +35,22 @@ public:
         }
     }
 
-    void execute(const DefaultArgs& args) override {
+    std::any execute(const DefaultArgs& args) override {
         auto tupleArgs = collectArguments(args);
-        call(tupleArgs, std::index_sequence_for<Args...>{});
+        return call(tupleArgs, std::index_sequence_for<Args...>{});
     }
 
 private:
     template<std::size_t... Is>
-    Ret call(std::tuple<Args...>& tupleArgs, std::index_sequence<Is...>) {
-        return (obj->*func)(std::get<Is>(tupleArgs)...);
+    std::any call(std::tuple<Args...>& tupleArgs, std::index_sequence<Is...>) {
+        if constexpr (std::is_void_v<Ret>) {
+            (obj->*func)(std::get<Is>(tupleArgs)...);
+            return std::any{};
+        }
+        else {
+            Ret result = (obj->*func)(std::get<Is>(tupleArgs)...);
+            return std::any(result);
+        }
     }
 
     std::tuple<Args...> collectArguments(const DefaultArgs& args) {

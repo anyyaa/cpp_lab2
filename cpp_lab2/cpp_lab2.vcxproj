@@ -133,6 +133,7 @@
   <ItemGroup>
     <ClInclude Include="src\Engine.h" />
     <ClInclude Include="src\ICommand.h" />
+    <ClInclude Include="src\StringOps.h" />
     <ClInclude Include="src\Subject.h" />
     <ClInclude Include="src\Wrapper.h" />
   </ItemGroup>

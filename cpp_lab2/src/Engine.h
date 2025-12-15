@@ -3,6 +3,7 @@
 
 #include <unordered_map>
 #include <string>
+#include <any>
 #include "Wrapper.h"
 
 class Engine {
@@ -14,11 +15,12 @@ public:
         commands[name] = command;
     }
 
-    void execute(const std::string& name, const DefaultArgs& args) {
+    std::any execute(const std::string& name, const DefaultArgs& args) {
         auto it = commands.find(name);
-        if (it == commands.end())
+        if (it == commands.end()) {
             throw std::invalid_argument("Command not found: " + name);
-        it->second->execute(args);
+        }
+        return it->second->execute(args);
     }
 };
 
